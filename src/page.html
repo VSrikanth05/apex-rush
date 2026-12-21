@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Apex Rush • Sunset Coast</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<img id="sky" alt="">
+<canvas id="scene" aria-label="Sunset Coast motorcycle ride. Collect diamonds and avoid traffic."></canvas>
+<canvas id="wind" aria-hidden="true"></canvas>
+<div class="shade"></div>
+<div id="hit"></div>
+<svg id="warning" hidden viewBox="0 0 32 24" aria-label="Closing on traffic"><path d="M3 4 16 10 29 4 M3 13 16 19 29 13"/></svg>
+<header>
+ <div id="brand"><h1><i></i>APEX<span>RUSH</span></h1>
+ <button id="mapButton" class="location" title="Highway maps (H)" aria-label="Highway maps"><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12s-8-7-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg><span id="routeName">Sunset Coast</span><b>Maps ▾</b></button></div>
+ <div class="route">
+   <div class="distance"><strong id="km">0.00</strong><b>/</b>5.00 KM</div>
+   <div class="track" id="track"><div id="progress"><div class="dot"></div></div><div class="flag"></div></div>
+   <div id="gate" hidden></div>
+ </div>
+ <div class="buttons">
+ <div id="pointsBox" aria-label="Diamond points">
+  <svg class="gem" viewBox="0 0 32 28" aria-hidden="true">
+   <g id="jewel">
+   <path fill="#179cff" d="M1 10 8 2H24L31 10 16 26Z"/>
+   <path fill="#8affff" d="M1 10 8 2H24L31 10Z"/>
+   <path fill="#eaffff" d="M8 2 10 10 16 2 22 10 24 2Z"/>
+   <path fill="#37f4ff" d="M10 10H22L16 26Z"/>
+   <path fill="none" stroke="#c5ffff" d="M1 10 8 2H24L31 10 16 26ZM1 10H31M10 10 16 26 22 10"/>
+   </g>
+  </svg>
+  <b id="points">0</b><span>PTS</span>
+  <div id="gain"></div>
+ </div>
+ <button id="garageButton" title="Bike garage (G)" aria-label="Bike garage">
+   <svg viewBox="0 0 24 24"><path d="M3 20V8l9-5 9 5v12M7 20V10h10v10M7 14h10M7 18h10"/></svg>
+ </button>
+ <button id="audio" aria-label="Mute sound" title="Mute sound (M)">
+ <svg viewBox="0 0 24 24"><path class="fill" d="M3 9v6h4l5 4V5L7 9Z"/><path class="on" d="M15.5 8.5a5.3 5.3 0 0 1 0 7M18.5 5.5a9.5 9.5 0 0 1 0 13"/><path class="off" d="m16 10 5 5m-5 0 5-5"/></svg></button>
+ <button id="pause" aria-label="Pause ride" title="Pause (P or Escape)"><svg viewBox="0 0 24 24"><path class="fill" d="M6 5h3v14H6zM15 5h3v14h-3z"/></svg></button>
+ </div>
+</header>
+<button id="raceButton" title="Race mode (F)" aria-label="Race mode">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V3h16v12H4"/><path class="fill" stroke="none" d="M4 3h5.3v4H4zm10.6 0H20v4h-5.4zM9.3 7h5.3v4H9.3zM4 11h5.3v4H4zm10.6 0H20v4h-5.4z"/></svg>
+  <span id="raceLabel">Race mode</span><span id="raceGap" hidden></span>
+</button>
+<div id="raceTags" aria-hidden="true"></div>
+<div id="countdown" role="status" hidden></div>
+<div class="speedometer">
+ <div class="readout"><strong id="speed">108</strong><div class="units"><b id="gear">2</b>KM/H</div></div>
+ <div id="tach"></div>
+ <div id="nitro"><svg viewBox="0 0 20 24"><path fill="currentColor" d="M11 2 3 14h6l-1 8 9-13h-7Z"/></svg>NITRO<div><i id="fuel"></i></div></div>
+</div>
+<div id="stats">
+ <div><span>TIME</span><strong><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M12 14V9m-2-7h4m-2 0v3m6 3 2-2"/></svg><b id="time">00:00.00</b></strong></div>
+ <div><span>OVERTAKES</span><strong><svg viewBox="0 0 24 24"><path stroke-width="3.5" d="m4 18 6-6-6-6m9 12 6-6-6-6"/></svg><b id="passes">0</b></strong></div>
+</div>
+<div id="hints"><span><kbd>↑</kbd>Accelerate</span><span><kbd>↓</kbd>Brake</span><span><kbd>←</kbd><kbd>→</kbd>Steer</span><span><kbd>Space</kbd>Nitro</span></div>
+<div id="touch">
+ <div><button data-key="left" aria-label="Steer left">←</button><button data-key="right" aria-label="Steer right">→</button></div>
+ <div><button data-key="brake">Brake</button><button data-key="boost">Nitro</button><button data-key="throttle">Gas</button></div>
+</div>
+<div id="notice" role="status"></div>
+<div id="combo" hidden><strong id="multi"></strong><span>CLOSE PASS</span><div><i id="expiry"></i></div></div>
+<dialog id="menu">
+ <div class="tag" id="routeTag">SUNSET COAST &nbsp; / &nbsp; 5 KM</div>
+ <h2 id="title">Ride paused</h2>
+ <p id="goal"></p>
+ <div class="result"><svg class="gem" viewBox="0 0 32 28" aria-hidden="true"><use href="#jewel"/></svg><b id="score">0</b> PTS<span id="bonus" hidden></span></div>
+ <div class="summary">
+   <div>Time<b id="total"></b></div><div>Overtakes<b id="endPasses"></b></div>
+   <div>Top speed<b id="peak"></b></div><div>Diamonds<b id="collected"></b></div>
+   <div>Best combo<b id="bestCombo"></b></div><div>Speed gates<b id="cleared"></b></div>
+ </div>
+ <h3>Top 3 scores</h3>
+ <ol id="leaders"><li></li><li></li><li></li></ol>
+ <p id="best"></p>
+ <div class="menuLinks"><button id="unlocked" hidden></button><button id="menuMaps">Maps</button><button id="menuRace">Race</button></div>
+ <button id="resume">Resume</button>
+ <button id="restart">Restart ride</button>
+ <small id="help">Arrow keys or WASD to ride · P to pause · M for sound</small>
+</dialog>
+<dialog id="raceSetup" aria-labelledby="raceTitle">
+   <div class="wallet"><div class="tag">APEX RUSH &nbsp; / &nbsp; 5 KM</div><span><svg class="gem" viewBox="0 0 32 28"><use href="#jewel"/></svg><b id="raceBalance"></b> PTS</span></div>
+   <h2 id="raceTitle">Race mode</h2>
+   <h3>Highway</h3>
+   <div id="courses" role="group" aria-label="Race highway"></div>
+   <h3>Rival difficulty <span>First place bonus</span></h3>
+   <div id="classes" role="group" aria-label="Rival difficulty"></div>
+   <p id="raceInfo"></p>
+   <div id="raceHint" role="status"></div>
+   <div class="actions"><button id="enterRace" class="primary">Start race</button><button id="goSolo">Solo ride</button><button id="raceBack">Back</button></div>
+</dialog>
+<dialog id="maps" aria-labelledby="mapsTitle">
+  <div class="wallet"><div class="tag">APEX RUSH &nbsp; / &nbsp; 5 KM</div>
+    <span><svg class="gem" viewBox="0 0 32 28" aria-hidden="true"><use href="#jewel"/></svg><b id="mapBalance"></b> PTS</span>
+  </div>
+  <h2 id="mapsTitle">Highway maps</h2>
+  <div id="mapList" role="group" aria-label="Choose a highway"></div>
+  <p id="mapDescription"></p>
+  <div id="mapHint" role="status"></div>
+  <div class="actions"><button id="chooseMap" class="primary"></button><button id="mapBack">Back</button></div>
+</dialog>
+<dialog id="garage" aria-labelledby="garageTitle">
+ <div id="turntable" aria-label="Drag to rotate your bike">
+   <div id="views" aria-label="Bike views"><button>Front</button><button>Side</button><button>Rear</button></div>
+   <span>↔ &nbsp; DRAG TO ROTATE</span>
+ </div>
+ <div class="workshop">
+   <div class="wallet"><div class="tag">APEX RUSH &nbsp; / &nbsp; GARAGE</div>
+    <span title="Diamond points available"><svg class="gem" viewBox="0 0 32 28" aria-hidden="true"><use href="#jewel"/></svg><b id="balance"></b> PTS</span>
+   </div>
+   <div id="models" role="group" aria-label="Select a bike"></div>
+   <div id="category"></div>
+   <h2 id="garageTitle">R-16</h2>
+   <div id="garageModes" role="group" aria-label="Garage options">
+    <button id="bikeMode" aria-controls="bikePanel">Bike &amp; paint</button>
+    <button id="upgradeMode" aria-controls="upgradePanel">Upgrades</button>
+   </div>
+   <div id="bikePanel">
+   <div class="specs">
+    <div>Top speed<span><b id="topSpeed"></b> km/h</span></div>
+    <div>Nitro<span><b id="boostSpeed"></b> km/h</span></div>
+    <div>0–100 km/h<span><b id="launch"></b> sec</span></div>
+   </div>
+   <h3 id="paintName"></h3>
+   <div id="swatches"></div>
+   <p id="requirement"></p>
+   </div>
+   <div id="upgradePanel" hidden>
+    <div id="parts" role="group" aria-label="Select an upgrade"></div>
+    <p id="upgradeHint" role="status"></p>
+   </div>
+   <div class="actions"><button id="equip" class="primary">Equip paint</button>
+   <button id="upgrade" class="primary" hidden></button>
+   <button id="back">Back</button></div>
+   <div id="storageWarning" hidden>Storage unavailable. Progress lasts until you close or reload the game.</div>
+ </div>
+</dialog>
+<script>/*JS*/</script>
+</body></html>

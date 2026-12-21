@@ -1,0 +1,34 @@
+{
+  "name": "apex-rush",
+  "version": "1.0.0",
+  "description": "A 3D coastal highway sprint",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test tests/*.test.js",
+    "preview": "node tests/preview.js",
+    "test:upgrades": "node tests/upgrades.js",
+    "test:audio": "node tests/audio.js",
+    "test:race": "node tests/race.js",
+    "test:maps": "node tests/maps.js",
+    "test:fleet": "node tests/fleet.js",
+    "test:garage": "node tests/garage.js",
+    "test:bike": "node tests/bike.js",
+    "test:route": "npm run build && node tests/route.js",
+    "format": "prettier --print-width 110 --single-quote --write src/*.js src/ui.css tests/*.js build.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "dependencies": {
+    "@fontsource/barlow": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/russo-one": "^5.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright": "^1.58.2",
+    "prettier": "^3.10.3"
+  },
+  "private": true
+}

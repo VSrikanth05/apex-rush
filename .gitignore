@@ -1,0 +1,10 @@
+node_modules/
+test-results/
+*.log
+.env
+.env.*
+.npmrc
+
+# Local Sites deployment checkout and packaged copy
+/apex-rush-highway/
+/Apex-Rush.zip
