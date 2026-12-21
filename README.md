@@ -31,7 +31,7 @@ Hold to steer freely, then release to straighten up. The bike follows the highwa
 
 ## Engine audio
 
-Each bike has a synthesized engine with its own firing pattern. The R-16 uses an inline four, the Viper a 270-degree twin, the Comet a triple and the Phantom an uneven-firing V4. Engine speed follows the selected gear. Throttle, braking and nitro change the exhaust and intake sounds. Diamond pickups, overtakes and speed gates use visual feedback during the ride. Countdown and finish sounds remain enabled when audio is on.
+Each bike has a synthesized engine with its own firing pattern. The R-16 uses an inline four, the Viper a 270-degree twin, the Comet a triple and the Phantom an uneven-firing V4. Engine speed follows the selected gear. Throttle, braking and nitro change the exhaust and intake sounds. Each diamond plays a soft chime that rises in pitch with the combo multiplier. Overtakes and speed gates stay silent. Countdown and finish sounds remain enabled when audio is on.
 
 ## Race mode
 
@@ -121,7 +121,7 @@ Open the generated `index.html` to play. Edit the files in `src/` and rerun `npm
 
 - `npm test` runs the physics and traffic tests.
 - `npx playwright install chromium` installs the browser used in the visual checks.
-- `npm run test:audio` renders all four engines in Chromium and checks the keyboard controls and silent pickups. The WAV previews are in `test-results`.
+- `npm run test:audio` renders all four engines in Chromium and checks the keyboard controls, diamond chime and muted pickups. The WAV previews are in `test-results`.
 - `npm run test:race` checks race setup, the countdown, pause, crashes, retries, solo rides and payouts in Chromium.
 - `npm run test:maps` checks map purchases, saved progress, layouts, pause, crash and switching.
 - `npm run test:route` builds the game, advances a test ride across each highway and checks touch, pause, finish, restart and sound controls.

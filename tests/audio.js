@@ -87,7 +87,7 @@ try {
     window.nodes = [];
     const start = OscillatorNode.prototype.start;
     OscillatorNode.prototype.start = function (...args) {
-      window.nodes.push(this.type);
+      window.nodes.push(this.frequency.value >= 800 ? this.frequency.value : this.type);
       return start.apply(this, args);
     };
   });
@@ -104,8 +104,10 @@ try {
   await page.keyboard.down('Space');
   for (let j = 0; j < 6; j++) await page.clock.fastForward(100);
   assert.ok(await page.locator('body.boost').count());
-  assert.ok(Number(await page.textContent('#points')) > 0);
-  assert.deepEqual(await page.evaluate(() => window.nodes), ['custom', 'sine']);
+  assert.equal(Number(await page.textContent('#points')), 10);
+  assert.deepEqual(await page.evaluate(() => window.nodes), ['custom', 'sine', 880]);
+  await page.keyboard.press('m');
+  assert.ok(await page.locator('#audio.muted').count());
   const before = Number(await page.textContent('#speed'));
   await page.keyboard.down('s');
   await page.clock.fastForward(100);
@@ -117,16 +119,20 @@ try {
   await page.clock.fastForward(100);
   assert.ok(await page.locator('body.boost').count());
   await page.keyboard.up('Shift');
+  for (let j = 0; j < 3; j++) await page.clock.fastForward(100);
+  assert.equal(Number(await page.textContent('#points')), 20);
+  assert.deepEqual(await page.evaluate(() => window.nodes), ['custom', 'sine', 880]);
+  await page.keyboard.press('m');
   await page.keyboard.press('g');
   await page.locator('#models button').nth(1).click();
   await page.click('#equip');
   await page.keyboard.press('p');
   await page.clock.fastForward(100);
-  assert.deepEqual(await page.evaluate(() => window.nodes), ['custom', 'sine', 'custom', 'sine']);
+  assert.deepEqual(await page.evaluate(() => window.nodes), ['custom', 'sine', 880, 'custom', 'sine']);
   await page.keyboard.press('m');
   assert.ok(await page.locator('#audio.muted').count());
   assert.deepEqual(errors, []);
-  console.log('Space, S, Shift and silent diamond pickups passed');
+  console.log('Space, S, Shift, diamond chime and muted pickup passed');
 } finally {
   await browser.close();
 }

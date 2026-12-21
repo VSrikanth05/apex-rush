@@ -66,7 +66,9 @@ function showScores(ended) {
     row.classList.toggle('current', ended && i === rank);
   });
 }
+const diamondPitches = [880, 987.77, 1108.73, 1318.51, 1479.98];
 function pickup(value) {
+  chime(diamondPitches[ride.multiplier - 1], 0.085, 0.018);
   $('gain').textContent = '+' + value;
   $('gain')
     .getAnimations()
@@ -80,20 +82,20 @@ function pickup(value) {
     480,
   );
 }
-function chime(notes) {
+function chime(pitch, peak = 0.125, attack = 0.009) {
   if (!context || muted) return;
-  notes.forEach((pitch, i) => {
-    const note = context.createOscillator(),
-      amp = context.createGain(),
-      t = context.currentTime + i * 0.055;
-    note.frequency.value = pitch;
-    amp.gain.setValueAtTime(0.001, t);
-    amp.gain.exponentialRampToValueAtTime(0.125, t + 0.009);
-    amp.gain.exponentialRampToValueAtTime(0.001, t + 0.23);
-    note.connect(amp).connect(mix);
-    note.start(t);
-    note.stop(t + 0.24);
-  });
+  const note = context.createOscillator(),
+    amp = context.createGain(),
+    t = context.currentTime;
+  note.frequency.value = pitch;
+  // Fade both ends to silence so starting and stopping the note can't click.
+  amp.gain.setValueAtTime(0, t);
+  amp.gain.linearRampToValueAtTime(peak, t + attack);
+  amp.gain.exponentialRampToValueAtTime(0.0005, t + 0.27);
+  amp.gain.linearRampToValueAtTime(0, t + 0.3);
+  note.connect(amp).connect(mix);
+  note.start(t);
+  note.stop(t + 0.3);
 }
 function initAudio() {
   if (muted || !window.AudioContext) return;
@@ -248,7 +250,7 @@ function reset() {
   updateAudio(false);
   if (currentRace) {
     begin();
-    chime([440]);
+    chime(440);
   }
 }
 function clear() {
@@ -457,7 +459,7 @@ function tick(now) {
     countdown = Math.max(0, countdown - ms / 1000);
     if (Math.ceil(countdown) !== last) {
       $('countdown').textContent = countdown > 0 ? Math.ceil(countdown) : 'GO!';
-      chime([countdown > 0 ? 440 : 880]);
+      chime(countdown > 0 ? 440 : 880);
     }
     animation = requestAnimationFrame(tick);
     return;
